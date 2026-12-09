@@ -1,0 +1,33 @@
+/* One shore plate, including its animated foreground, at phone proportions. */
+.page-index .lagoon-opening .village {
+  grid-template-rows:auto clamp(145px,45vw,230px);
+  background:var(--bg);
+}
+.page-index .lagoon-opening .village-intro {
+  position:relative;grid-row:1;align-self:start;margin:0;padding:12px clamp(16px,5vw,36px) 4px;
+  max-width:none;width:100%;z-index:1;
+}
+.page-index .lagoon-opening .village .village-copy {
+  max-width:32rem;gap:7px;background:transparent;border:0;box-shadow:none;padding:0;
+}
+.page-index .lagoon-opening .village .village-copy h1 {font-size:clamp(32px,8.5vw,47px)!important;}
+.page-index .lagoon-opening .village .village-description {max-width:40ch;font-size:15px;}
+.page-index .lagoon-opening .village .village-actions {display:flex;flex-wrap:wrap;gap:5px;}
+.page-index .lagoon-opening .village .village-actions a {min-height:44px;font-size:13px;padding:0 11px;}
+.page-index .lagoon-opening .village-art {
+  grid-row:2;z-index:0;min-height:0;height:100%;
+  mask-image:linear-gradient(transparent,black 17%,black 85%,transparent);
+  background:var(--lagoon-join);
+}
+.page-index .lagoon-opening .village-art::after {display:none;}
+.page-index .lagoon-opening .shore-plate {left:56%;transform:translate(-56%,-50%);}
+.page-index .lagoon-opening :is(spear-worker,.shore-shadow) {display:block;}
+:root[data-theme=dark] .page-index .lagoon-opening .work-light {opacity:1;}
+.page-index .lagoon-opening .village {background:linear-gradient(var(--bg) 62%,var(--lagoon-join));}
+.page-index #classes .m-grid {grid-template-columns:repeat(3,minmax(0,1fr))!important;}
+.page-index #classes .m-grid .m-tile {display:flex;flex-direction:column;justify-content:flex-start;align-items:center;min-width:0;gap:1px;text-align:center;padding:5px 1px;}
+.page-index #classes .m-grid .class-icon {width:clamp(45px,13vw,64px);height:auto;aspect-ratio:1;}
+.page-index #classes .m-grid .class-name {font-size:clamp(13px,3.55vw,16px);line-height:1.2;overflow-wrap:anywhere;}
+.page-index #classes .m-grid .class-role {font-size:11px;line-height:1.15;}
+
+.page-index #classes .m-grid .class-icon img {width:100%;height:auto;padding:0;object-fit:contain;}

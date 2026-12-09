@@ -1,0 +1,201 @@
+/* Desktop home. The shore, map and footer share one outer margin. */
+.page-index .lagoon-scene {
+  --page-gutter: clamp(24px, 3.2vw, 72px);
+  --page-width: min(calc(100% - 2 * var(--page-gutter)), 1920px);
+  --directory-surface: color-mix(in srgb, var(--paper) 89%, transparent);
+  --deep-ink: #103c47;
+  --deep-light: #edf9f5;
+}
+.page-index .village > .top, .lagoon-scene .lagoon-content,
+.lagoon-scene .village-intro, .lagoon-scene .m-foot > div:first-child,
+.lagoon-scene .m-foot .app-showcase {
+  width: var(--page-width);
+  max-width: none !important;
+  margin-inline: auto;
+}
+.page-index .village > .top .wrap { max-width: none; }
+.lagoon-scene .village-intro, .lagoon-scene .lagoon-content { padding-inline: 0; }
+.lagoon-scene .lagoon-content { gap: clamp(16px, 1.6vw, 28px); }
+
+/* A portrait directory at the waterline. */
+.page-index .lagoon-scene #classes {
+  padding: clamp(18px, 1.8vw, 30px) !important;
+  background: var(--directory-surface) !important;
+  border: 0;
+  border-radius: 12px;
+}
+.lagoon-scene #classes .class-intro {
+  justify-content: flex-start !important;
+}
+.lagoon-scene #classes .class-icon {
+  width: min(100%, clamp(64px, 7vw, 112px));
+  background: transparent !important;
+  box-shadow: none;
+}
+.lagoon-scene #classes .class-icon img { padding: 2px; object-fit: contain; }
+.lagoon-scene #classes a:hover img { animation: none; }
+.lagoon-scene #classes .m-tile:is(:hover, :focus-visible) .class-name {
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+.lagoon-scene .class-name { font-size: 1rem; }
+.lagoon-scene .class-role { max-width: 15ch; }
+@media (min-width: 1260px) {
+  .lagoon-scene #classes {
+    display: grid;
+    grid-template-columns: minmax(170px, .19fr) minmax(0, 1fr);
+    gap: clamp(18px, 2vw, 36px);
+    align-items: center;
+  }
+  .lagoon-scene #classes .class-intro { display: block !important; }
+  .lagoon-scene #classes .class-intro h2 { font-size: clamp(26px, 2.2vw, 38px) !important; line-height: 1.05; }
+  .lagoon-scene #classes .class-intro p { margin-top: 10px !important; }
+  .lagoon-scene #classes .m-grid { margin: 0; }
+}
+
+/* The index reads as three links alongside the swimmer, on a single wash of light. */
+.lagoon-scene .lagoon-tools {
+  position: relative;
+  isolation: isolate;
+  grid-template-areas: "links swimmer";
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  column-gap: clamp(20px, 3vw, 56px);
+}
+.lagoon-scene .lagoon-tools::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: 12px 0 0 12px;
+  background: linear-gradient(90deg, var(--paper) 0%, var(--paper) 49%, transparent 76%);
+  pointer-events: none;
+}
+.lagoon-scene .quick-links {
+  background: transparent !important;
+  border: 0;
+  padding: clamp(20px, 2vw, 36px) !important;
+}
+.lagoon-scene .quick-title { margin-bottom: 8px; }
+/* Inventory art from Blizzard's render.worldofwarcraft.com/us/icons/56 catalogue. */
+.lagoon-scene .quick-card-grid .m-card {
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  padding-block: 10px;
+}
+.quick-game-art {
+  display: block;
+  width: 40px;
+  height: 40px;
+  border-radius: 5px;
+  background-size: cover;
+  box-shadow: 0 0 0 1px var(--divider);
+}
+.lagoon-scene .quick-card-grid .quick-game-art svg { display: none; }
+.quick-game-art[data-guide="world"] { background-image: url(/mrgl-dev/lagoon/warcraft/inv_misc_map_01.jpg); }
+.quick-game-art[data-guide="meta"] { background-image: url(/mrgl-dev/lagoon/warcraft/achievement_arena_2v2_7.jpg); }
+.quick-game-art[data-guide="professions"] { background-image: url(/mrgl-dev/lagoon/warcraft/trade_blacksmithing.jpg); }
+.lagoon-scene .lagoon-tools .midwater-picture { width: min(96%, 720px); }
+
+/* Calendar and selected stage share one ink-coloured strip. */
+.lagoon-scene .deep-roadmap {
+  --text: var(--deep-light);
+  --sub: #c1dcda;
+  --accent: #9de8d7;
+  --line: #7dabae;
+  --bg: var(--deep-ink);
+  padding: clamp(18px, 2vw, 32px);
+  border: 0;
+  border-radius: 12px;
+  color: var(--text) !important;
+  background: color-mix(in srgb, var(--deep-ink) 94%, transparent) !important;
+}
+.lagoon-scene .deep-roadmap .rm-head { align-items: baseline; }
+.lagoon-scene .deep-roadmap .rm-head a { color: var(--accent); }
+.lagoon-scene .deep-roadmap .rm-card {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 14px 0 0;
+  border-top: 1px solid color-mix(in srgb, var(--deep-light) 27%, transparent);
+}
+@media (min-width: 1050px) {
+  .lagoon-scene .deep-roadmap .rm-card {
+    border-top: 0;
+    border-inline-start: 1px solid color-mix(in srgb, var(--deep-light) 27%, transparent);
+    padding: 0 0 0 clamp(20px, 2.5vw, 42px);
+  }
+}
+
+/* The application is a footnote just above the seabed. */
+.lagoon-scene .m-foot { overflow: visible; }
+.lagoon-scene .m-foot > div:first-child {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 12px 24px;
+  padding: clamp(18px, 1.7vw, 28px) !important;
+  border-radius: 10px;
+  background: var(--directory-surface) !important;
+  box-shadow: none;
+}
+.lagoon-scene .m-foot > div:first-child > :first-child { grid-column: 1 / -1; }
+.lagoon-scene .app-info-list {
+  grid-template-columns: repeat(2, max-content);
+  gap: 8px 18px;
+  margin: 0;
+}
+.lagoon-scene .app-info-list .app-info { background: transparent; }
+.lagoon-scene .app-info-list .app-info > summary { padding: 6px 0; }
+.lagoon-scene .app-info-list:has(.app-info[open]) {
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.lagoon-scene .m-foot .surface-link {
+  justify-self: end;
+  grid-column: 2;
+  min-height: auto;
+  margin: 0;
+  padding: 4px 0;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: var(--reading-ink);
+}
+.lagoon-scene .m-foot > div:first-child > p {
+  grid-column: 1 / -1;
+  max-width: none !important;
+  margin: 0 !important;
+  padding-top: 12px !important;
+  border-color: var(--divider) !important;
+}
+lagoon-app-footer { display: block; position: relative; z-index: 2; }
+.lagoon-scene .m-foot .app-showcase {
+  display: grid;
+  grid-template-columns: minmax(160px, auto) minmax(160px, 1fr) auto;
+  grid-template-areas: "name description example" "status description example";
+  align-items: center;
+  gap: 1px clamp(16px, 2vw, 36px);
+  margin-block: 10px 0;
+  padding: 12px clamp(18px, 2vw, 32px) !important;
+  border: 0;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--paper) 75%, transparent) !important;
+}
+.lagoon-scene .m-foot .app-showcase h2 { grid-area: name; margin: 0; font-size: 1rem; }
+.lagoon-scene .m-foot .app-status { grid-area: status; font-size: .75rem; font-weight: 500; }
+.lagoon-scene .m-foot .app-showcase p { grid-area: description; font-size: .875rem; max-width: 63ch; }
+.lagoon-scene .m-foot .app-example { grid-area: example; position: relative; margin: 0; border: 0; }
+.lagoon-scene .m-foot .app-example summary { padding: .5rem 0; font-size: .875rem; }
+.lagoon-scene .m-foot .app-example ul {
+  position: absolute;
+  inset-inline-end: 0;
+  bottom: calc(100% + 6px);
+  width: min(23rem, 75vw);
+  margin: 0;
+  padding: 16px 18px 16px 36px;
+  border: 1px solid var(--divider);
+  border-radius: 10px;
+  background: var(--panel, #fffdf6);
+  color: var(--reading-ink);
+  box-shadow: 0 8px 26px #092f442f;
+}
+.lagoon-scene .app-example li + li { margin-top: .35rem; }

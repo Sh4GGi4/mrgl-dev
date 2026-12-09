@@ -1,0 +1,3 @@
+Questie icon: Questie authors, https://github.com/Questie/Questie/blob/master/Questie%20logo.png (resized for display). Project license: https://github.com/Questie/Questie/blob/master/LICENSE.md
+Questie map screenshot: Mobalytics, https://mobalytics.gg/wow-forever/guides/addons-and-settings
+Elwynn map: https://wow.zamimg.com/images/wow/maps/ruru/original/12.jpg

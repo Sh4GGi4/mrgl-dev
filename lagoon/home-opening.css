@@ -1,0 +1,208 @@
+/* Shared homepage surfaces and first-screen layout. */
+.page-index .lagoon-scene {
+  --paper: var(--surface-paper, rgb(210 235 244 / 87%));
+  --reading-ink: #143740;
+  --muted-ink: #31535e;
+}
+.page-index .village {
+  display: flex;
+  flex-direction: column;
+  min-height: max(360px, 75svh);
+}
+.page-index .village::before {
+  background: linear-gradient(90deg, rgb(220 241 250 / 94%) 0 39%, transparent 76%);
+}
+.page-index .village-intro {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: clamp(12px, 2.5svh, 24px);
+  width: min(calc(100% - 40px), 1120px);
+  margin: 0 auto;
+  padding-block: 24px 40px;
+  padding-inline: 0;
+  color: #102f40;
+}
+.page-index .village-intro :is(h1, p) { margin: 0; }
+.page-index .village-description { color: #173b4a; }
+.page-index .village-actions a { color: #fff; }
+.page-index .village-actions a + a { background: rgb(218 239 248 / 94%); color: #143740; }
+:root[data-theme="dark"] .page-index .village-intro { color: #f0f8fc; }
+:root[data-theme="dark"] .page-index .village-kicker { color: #b6e0e9; }
+:root[data-theme="dark"] .page-index .village-description { color: #d7ebf2; }
+:root[data-theme="dark"] .page-index .village-actions a + a { background: #173847; color: #f0f8fc; }
+.page-index .lagoon-scene #classes { scroll-margin-top: 12px; }
+
+.page-index :is(.village-actions a, .theme, .burger, .srch, .app-example summary) {
+  transition: transform 140ms cubic-bezier(.23, 1, .32, 1);
+}
+.page-index :is(.village-actions a, .theme, .burger, .srch, .app-example summary):active { transform: scale(.97); }
+.page-index :is(.top a, .top button, .lagoon-content a, .lagoon-content summary, .village-actions a):focus-visible {
+  outline: 2px solid #134f66;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 2px #e3f7ff;
+}
+.page-index .top :is(.theme, .burger, .srch) { min-width: 44px; min-height: 44px; }
+.page-index .top .dd-panel { animation: none; }
+.page-index .top .dd[data-dismissed] > .dd-menu { display: none; }
+.page-index .top .dd-panel { max-width: calc(100vw - 32px); }
+@media (min-width: 981px) {
+  .page-index .lagoon-scene #classes {
+    display: grid;
+    grid-template-columns: minmax(132px, .19fr) minmax(0, 1fr);
+    gap: clamp(12px, 2vw, 26px);
+    align-items: center;
+    padding: clamp(10px, 1.65svh, 20px) !important;
+  }
+  .page-index #classes .class-intro h2 { font-size: clamp(22px, 1.9vw, 30px) !important; }
+  .page-index #classes .m-grid { margin: 0; }
+  .page-index #classes .class-icon { width: min(100%, clamp(38px, 9.5svh, 94px)); }
+}
+@media (min-width: 821px) {
+  .page-index .lagoon-scene .village-intro { width: var(--page-width); }
+  .page-index .village-intro > :is(h1, p) { max-width: 40vw; }
+}
+@media (max-width: 820px) {
+  .page-index .village::before {
+    background: linear-gradient(180deg, rgb(220 241 250 / 94%) 0 45%, transparent 93%);
+  }
+  .page-index .village-intro { padding-bottom: max(44px, 13svh); }
+  .page-index .lagoon-scene #classes { padding: 10px 12px !important; }
+  .page-index #classes .class-intro p { display: none; }
+  .page-index #classes .class-intro h2 { font-size: 22px !important; }
+  .page-index #classes .m-grid { margin-top: 4px; gap: 2px 6px !important; }
+  .page-index #classes .m-grid .m-tile {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-content: center;
+    gap: 1px 3px;
+    min-height: 44px;
+    text-align: left;
+  }
+  .page-index #classes .class-icon { grid-row: span 2; background: transparent !important; }
+  .page-index #classes .class-name { font-size: clamp(.72rem, 2.8vw, .94rem); }
+  .page-index #classes .class-role { font-size: clamp(.625rem, 2.3vw, .77rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-index :is(.village-actions a, .theme, .burger, .srch, .app-example summary):active { transform: none; }
+}
+
+:root[data-theme="dark"] .page-index .village h1 { color: #f0f8fc !important; }
+:root[data-theme="dark"] .page-index .village h1 span { color: #a1e5e9 !important; }
+:root[data-theme="light"] .page-index .village > .top {
+  background: rgb(219 239 248 / 92%);
+}
+@media (min-width: 981px) and (max-width: 1259px) {
+  .page-index #classes .class-intro p { font-size: 13px !important; }
+  .page-index #classes .class-icon { width: min(100%, 8svh); }
+}
+@media (min-width: 761px) and (max-width: 820px) {
+  .page-index #classes .m-tile .class-icon,
+  .page-index #classes .m-tile .class-icon img {
+    width: 24px !important;
+    min-width: 0;
+    height: 24px;
+    padding: 0;
+    object-fit: contain;
+  }
+}
+
+/* Let the shore, the open water and the seabed overlap through soft masks. */
+.page-index .lagoon-opening + .lagoon-content { padding-top: var(--section-gap); }
+.page-index .village-art {
+  mask-image: linear-gradient(black 68%, rgb(0 0 0 / 70%) 82%, transparent 100%);
+}
+.page-index .lagoon-scene::before {
+  inset-block-start: min(45svh, 370px);
+  mask-image: linear-gradient(transparent, black clamp(140px, 30svh, 340px));
+}
+.page-index .lagoon-scene .lagoon-floor { min-height: clamp(150px, 18vw, 260px); }
+.page-index .lagoon-scene .floor-backdrop {
+  mask-image: linear-gradient(transparent, rgb(0 0 0 / 45%) 34%, black 70%);
+}
+.page-index .lagoon-scene > .m-foot { background: transparent !important; }
+
+.page-index .village-copy {
+  --cover-info-inset: 0;
+  display: grid;
+  justify-items: start;
+  gap: inherit;
+  max-width: min(100%, 34rem);
+}
+:root[data-theme="light"] .page-index .village::before { background: none; }
+:root[data-theme="light"] .page-index .village-copy {
+  padding: clamp(14px, 2vw, 22px);
+  border-radius: 16px;
+}
+@media (min-width: 821px) {
+  .page-index .village-copy { max-width: min(40vw, 37rem); }
+}
+
+/* Homepage brand and navigation share the same reading line. */
+.page-index .village > .top .logo {
+  min-height: 44px;
+  padding-inline: 8px 12px;
+  border-radius: 12px;
+  background: #d3ebf2;
+  color: #143740;
+  font-size: 19px;
+  font-weight: 800;
+}
+.page-index .village > .top .logo img { width: 34px; height: 34px; }
+:root[data-theme="dark"] .page-index .village > .top .logo {
+  background: #1c4150;
+  color: #f0f8fc;
+}
+@media (min-width: 641px) {
+  .page-index .village > .top .nav {
+    justify-content: flex-start;
+    margin-inline-start: 2ch;
+    column-gap: clamp(4px, 1vw, 14px);
+  }
+}
+.page-index .home-main { margin: 0 !important; padding: 0 !important; }
+:root[data-theme="dark"] .page-index .village::before { background: none; }
+:root[data-theme="dark"] .page-index .village-copy {
+  padding: clamp(14px, 2vw, 22px);
+  border-radius: 16px;
+}
+
+.page-index .lagoon-scene > .m-foot {
+  --paper: rgb(13 44 55 / 92%);
+  --directory-surface: var(--paper);
+  --reading-ink: #eaf5f8;
+  --muted-ink: #b8d4dc;
+  --divider: #9abfc04a;
+}
+.page-index .lagoon-scene .m-foot > div:first-child :is(a, [style*="color: #1F2E38"]),
+.page-index .lagoon-scene .m-foot :is(h2, summary) {
+  color: var(--reading-ink) !important;
+}
+.page-index .lagoon-scene .m-foot .app-showcase { color: var(--reading-ink) !important; }
+.page-index .lagoon-scene .lagoon-floor { min-height: clamp(185px, 24vw, 390px); }
+.page-index .lagoon-scene .floor-backdrop {
+  object-position: center bottom;
+  mask-image: linear-gradient(transparent, transparent 12%, black 47%);
+}
+:root[data-theme="dark"] .page-index .lagoon-scene .floor-backdrop { filter: brightness(.63) saturate(.82); }
+
+@media (max-width: 680px) {
+  .page-index .village-intro {
+    justify-content: flex-start;
+    gap: 10px;
+    padding-block: 20px;
+  }
+  .page-index .village-copy { gap: 10px; }
+  .page-index .village-description { font-size: .94rem; }
+  .page-index .village-art {
+    inset-block-start: clamp(95px, 17svh, 145px);
+    height: calc(100% - clamp(95px, 17svh, 145px));
+    mask-image: linear-gradient(transparent, black 24%, black 70%, transparent);
+  }
+  .page-index .village-art img { object-position: center; }
+}
+
+:root[data-theme="light"] .page-index .floor-backdrop { content: url("/mrgl-dev/lagoon/floor-wide.webp"); }

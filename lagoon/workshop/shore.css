@@ -1,0 +1,270 @@
+/* The workshop foreground meets the open water behind the class directory. */
+.page-index .lagoon-scene {
+  --dive-start: clamp(372px, calc(60px + 27.3vw), 757px);
+  --lagoon-dive: clamp(700px, 77vw, 1300px);
+  background: linear-gradient(var(--lagoon-join) var(--dive-start), var(--lagoon-deep) calc(var(--dive-start) + var(--lagoon-dive)), var(--lagoon-abyss)) !important;
+}
+:root[data-theme="dark"] .page-index .lagoon-scene { background-color: var(--lagoon-deep); }
+.page-index .village::before { display: none !important; }
+.page-index .lagoon-scene::before {
+  inset: var(--dive-start) 0 auto;
+  height: var(--lagoon-dive);
+  mask-image: linear-gradient(transparent, black 12%, black 68%, transparent);
+}
+.page-index .lagoon-opening .village {
+  display: grid;
+  grid-template-rows: 1fr;
+  scroll-margin-top: 60px;
+  height: auto;
+  min-height: 0;
+  isolation: isolate;
+}
+.page-index .village > .top {
+  position: relative;
+  grid-row: 1;
+  grid-column: 1;
+  width: 100%;
+  margin: 0;
+  max-width: none;
+  padding-inline: clamp(20px, 3.2vw, 72px);
+  border: 0;
+  border-bottom: 1px solid #12373b29;
+  border-radius: 0;
+  background: #f7f8f2;
+  box-shadow: none;
+}
+:root[data-theme="dark"] .page-index .village > .top {
+  background: #0b202b;
+  border-color: #94cdde25;
+}
+.page-index .village > .top .wrap {
+  padding-inline: 0;
+  min-height: 60px;
+}
+.page-index .village > .top .logo {
+  background: transparent !important;
+  padding-left: 0;
+}
+.page-index .village-art {
+  display: block;
+  position: relative;
+  inset: auto;
+  grid-column: 1;
+  grid-row: 1;
+  align-self: stretch;
+  width: 100%;
+  height: auto;
+  min-height: clamp(380px, 33.3333vw, 850px);
+  overflow: hidden;
+  z-index: -1;
+  mask-image: var(--lagoon-shore-fade);
+  --lagoon-shore-fade-depth: clamp(54px, 14%, 96px);
+}
+.page-index .village-art img {
+  position: absolute;
+  inset: 0;
+  object-fit: cover;
+  object-position: 55% center;
+  width: 100%;
+  height: 100%;
+  filter: none;
+}
+:root[data-theme="dark"] .page-index .lagoon-scene .village-art {
+  filter: none;
+}
+
+.page-index .village-art::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+:root[data-theme="dark"] .page-index .village-art::after {
+  background: linear-gradient(90deg, #0517268a, #05172655 27%, transparent 45%);
+}
+@media (max-width: 389px) {
+  :root[data-theme="dark"] .page-index .village-art::after {
+    background: linear-gradient(90deg, #051726b3 70%, #051726a3 82%, transparent);
+  }
+}
+.page-index .lagoon-scene .village-intro {
+  grid-row: 1;
+  grid-column: 1;
+  align-self: center;
+  justify-self: start;
+  margin: 0;
+  padding: 14px 0 25px;
+  width: auto;
+  max-width: none !important;
+  margin-left: clamp(28px, 4.2vw, 96px);
+  color: #10313a;
+  animation: none;
+  opacity: 1;
+}
+.page-index .village .village-copy {
+  display: grid;
+  justify-items: start;
+  gap: clamp(9px, 0.9vw, 17px);
+  padding: 0;
+  background: transparent;
+  max-width: min(40vw, 40rem);
+  border: 0;
+  border-radius: 0;
+}
+.page-index .village .village-kicker {
+  font-size: clamp(12px, 0.94vw, 16px);
+  font-weight: 720;
+  letter-spacing: 0.045em;
+  color: #184f57;
+}
+.page-index .village .village-copy h1 {
+  font-size: clamp(44px, 4.35vw, 76px) !important;
+  letter-spacing: -0.052em !important;
+  line-height: 1 !important;
+  color: #102f3c !important;
+}
+.page-index .village .village-copy h1 span {
+  color: #075b62 !important;
+}
+.page-index .village .village-description {
+  max-width: 34ch;
+  line-height: 1.45;
+  font-weight: 550;
+  font-size: clamp(15px, 1.14vw, 20px);
+  color: #173740;
+}
+.page-index .village .village-actions {
+  margin-top: 3px;
+  gap: 8px;
+}
+.page-index .village .village-actions a {
+  font-size: clamp(13px, 1vw, 17px);
+  line-height: 1.15;
+  min-height: 42px;
+  padding: 0 15px;
+}
+.page-index .village .village-actions a + a {
+  color: #163d46;
+  background: #f4f9efed;
+}
+:root[data-theme="dark"] .page-index .village .village-copy {
+  background: transparent;
+}
+:root[data-theme="dark"] .page-index .village .village-kicker {
+  color: #acd5d9;
+}
+:root[data-theme="dark"] .page-index .village .village-copy h1 {
+  color: #f3f8f1 !important;
+}
+:root[data-theme="dark"] .page-index .village .village-copy h1 span {
+  color: #96e5d8 !important;
+}
+:root[data-theme="dark"] .page-index .village .village-description {
+  color: #e0eaef;
+}
+:root[data-theme="dark"] .page-index .village .village-actions a {
+  color: #0d3439;
+  background: #9bded2;
+}
+:root[data-theme="dark"] .page-index .village .village-actions a + a {
+  color: #e2eef0;
+  background: #193847;
+}
+.page-index .lagoon-scene .opening-directory {
+  padding-block: 14px 0;
+}
+@media (min-width: 981px) {
+  .page-index .lagoon-opening {
+    display: grid;
+    grid-template-rows: minmax(min-content, 1fr) auto;
+    min-height: 100svh;
+    padding-block-end: clamp(14px, 2.4svh, 28px);
+  }
+  .page-index .lagoon-scene .opening-directory {
+    padding-block-start: clamp(16px, 3svh, 30px);
+  }
+  .page-index .village-art {
+    min-height: clamp(380px, min(33.333vw, 63svh), 850px);
+  }
+}
+@media (max-width: 780px) {
+  .page-index .village .village-copy {
+    max-width: 85vw;
+  }
+  .page-index .village-art img {
+    object-position: 25% center;
+  }
+  .page-index .village .village-description {
+    max-width: 32ch;
+  }
+}
+
+/* A 3:1 artboard keeps the seat attached to the same plank under cover cropping. */
+.page-index .village-art {
+  container-type: size;
+}
+.shore-plate {
+  position: absolute;
+  width: max(100cqw, 300cqh);
+  aspect-ratio: 3;
+  background: center / cover no-repeat url("./day.webp");
+  left: 55%;
+  top: 50%;
+  transform: translate(-55%, -50%);
+}
+[data-theme="dark"] .shore-plate {
+  background-image: url("./night.webp");
+}
+.shore-shadow {
+  position: absolute;
+  left: 46.5%;
+  top: 65.8%;
+  width: 7.6%;
+  height: 3.1%;
+  background: radial-gradient(ellipse at 63% 55%, #46321bd6, #5340229e 23%, #634b3730 54%, transparent 72%);
+  transform: rotate(-2deg);
+}
+[data-theme=dark] .shore-shadow { opacity: .9; filter: brightness(.38); }
+spear-worker {
+  position: absolute;
+  display: block;
+  left: 39.96%;
+  top: 42.27%;
+  width: 16.8%;
+  aspect-ratio: 3/2;
+  filter: saturate(.9) brightness(.98);
+  pointer-events: none;
+}
+[data-theme=dark] spear-worker { filter: none; }
+@media (max-width: 780px) {
+  .page-index spear-worker, .page-index .shore-shadow { display: none; }
+}
+@media (min-width: 781px) and (max-width: 980px) {
+  .page-index .village .village-copy {
+    max-width: 39vw;
+  }
+}
+@media (max-width: 780px) {
+  .shore-plate {
+    left: 25%;
+    transform: translate(-25%, -50%);
+  }
+
+}
+.page-index .village-art .work-light {
+  position: absolute;
+  inset: auto;
+  left: 29.6961%;
+  top: 48.3425%;
+  width: 24.1713%;
+  height: 26.7956%;
+  object-fit: fill;
+  opacity: 0;
+}
+@media (min-width: 781px) {
+  :root[data-theme="dark"] .page-index .village-art .work-light {
+    opacity: 1;
+  }
+  :root[data-theme="light"] .page-index .village .village-copy {
+    background: transparent;
+  }
+}

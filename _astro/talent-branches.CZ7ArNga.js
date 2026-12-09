@@ -1,0 +1,1 @@
+function l(e){const t=e.parentElement;if(!t.clientWidth||t.scrollWidth<=t.clientWidth)return;const n=e.getBoundingClientRect().left-t.getBoundingClientRect().left+t.scrollLeft;t.scrollTo({left:n-3,behavior:"instant"})}export{l as r};
