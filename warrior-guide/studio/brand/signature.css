@@ -1,0 +1,10 @@
+.mrgl-signature .mrgl-wordmark {
+  display: block;
+  width: var(--wordmark-width, 112px);
+  height: auto;
+  fill: currentColor;
+  stroke: none;
+}
+@media (max-width: 760px) {
+  .shore-brand.mrgl-signature { --wordmark-width: 101px; }
+}
