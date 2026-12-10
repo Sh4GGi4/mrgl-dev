@@ -10,8 +10,9 @@
         const style = document.createElement('style');
         style.textContent = `
           :host { display:block; pointer-events:none; }
-          .pose,img { position:absolute; inset:0; display:block; width:100%; height:100%; }
+          .pose,img,canvas { position:absolute; inset:0; display:block; width:100%; height:100%; }
           .stroke { left:0; top:24.21875%; width:100%; height:62.5%; }
+          video { position:absolute; inset:0; width:100%; height:100%; opacity:0; }
           .eyelids { position:absolute; overflow:hidden; left:46.09375%; top:23.2421875%; width:15.494792%; height:12.890625%; }
           .eyelids img { height:800%; max-height:none; }
           [hidden] {display:none}
@@ -41,6 +42,7 @@
       this.motion.removeEventListener('change',this.refresh);
       document.removeEventListener('visibilitychange',this.refresh);
       this.stopBlink();
+      this.releaseVideo();
       this.version++;
       this.state=undefined;
     }
@@ -68,6 +70,55 @@
         this.blinkFrame=requestAnimationFrame(tick);
       },first?between(4000,6200):between(8500,14500));
     }
+    releaseVideo() {
+      if (!this.video) return;
+      this.pauseVideo();
+      this.video.removeAttribute('src');
+      this.video.load();
+      this.video.remove();
+      this.video = null;
+    }
+    pauseVideo() {
+      if (!this.video) return;
+      this.video.pause();
+      if (this.videoFrame != null) this.video.cancelVideoFrameCallback(this.videoFrame);
+      this.videoFrame = null;
+    }
+    makePlayer(theme) {
+      const video = document.createElement('video');
+      const screen = document.createElement('canvas');
+      const scratch = document.createElement('canvas');
+      const read = scratch.getContext('2d', {willReadFrequently:true});
+      const draw = screen.getContext('2d');
+      if (!draw || !read || !video.requestVideoFrameCallback || !video.canPlayType('video/mp4')) return;
+      video.muted = true;
+      video.playsInline = true;
+      video.loop = true;
+      const url = new URL(theme + '-motion.mp4', assets);
+      url.search = script.search;
+      video.src = url.href;
+      screen.className = 'stroke';
+      this.video = video;
+      this.screen = screen;
+
+      this.drawFrame = () => {
+        if (video.paused || video.readyState < 2) return;
+        const width = Math.min(video.videoWidth, Math.max(1, Math.round(this.clientWidth * devicePixelRatio)));
+        const height = Math.max(1, Math.round(width * video.videoHeight / (2 * video.videoWidth)));
+        if (screen.width !== width || screen.height !== height) {
+          screen.width = scratch.width = width;
+          screen.height = height;
+          scratch.height = 2 * height;
+        }
+        // RGB and its matte are two halves of the same video frame.
+        read.drawImage(video, 0, 0, width, height * 2);
+        const frame = read.getImageData(0, 0, width, height * 2);
+        const pixels = frame.data;
+        const half = width * height * 4;
+        for (let i = 0; i < half; i += 4) pixels[i + 3] = pixels[half + i];
+        draw.putImageData(frame, 0, 0, 0, 0, width, height);
+      };
+    }
     async update() {
       const theme=document.documentElement.dataset.theme==='dark'?'night':'day';
       const moving=this.inView && !document.hidden && !this.motion.matches && !this.hasAttribute('rest');
@@ -75,8 +126,16 @@
       if(key===this.state)return;
       this.state=key;
       this.stopBlink();
+      this.pauseVideo();
       const version=++this.version;
+      if (this.artTheme !== theme) {
+        this.releaseVideo();
+        this.artTheme = theme;
+        this.images = new Map();
+        this.videoFailed = false;
+      }
       const load=name=>{
+        if (this.images.has(name)) return this.images.get(name);
         const image=new Image(), url=new URL(theme+'-'+name+'.webp',assets);
         url.search=script.search;
         image.alt='';
@@ -88,6 +147,7 @@
           image.srcset=small.href+' 480w, '+url.href+' 768w';
         }
         image.src=url.href;
+        this.images.set(name,image);
         return image;
       };
       const rest=load('rest');
@@ -96,10 +156,36 @@
         if(this.version!==version)return;
         this.stage.replaceChildren(rest);
         if(!moving)return;
-        const layers=[load('body'),load('stroke')];
-        await Promise.all(layers.map(img=>img.decode()));
+        const body = load('body');
+        await body.decode();
         if(this.version!==version)return;
-        this.stage.replaceChildren(...layers);
+        if (!this.video && !this.videoFailed) this.makePlayer(theme);
+        if (this.video) {
+          const video = this.video;
+          this.stage.append(video);
+          try {
+            await video.play();
+            if (this.version !== version) return;
+            this.drawFrame();
+            rest.replaceWith(body, this.screen);
+            const tick = () => {
+              if (this.version !== version) return;
+              this.drawFrame();
+              this.videoFrame = video.requestVideoFrameCallback(tick);
+            };
+            this.videoFrame = video.requestVideoFrameCallback(tick);
+          } catch {
+            if (this.version !== version) return;
+            this.releaseVideo();
+            this.videoFailed = true;
+          }
+        }
+        if (!this.video) {
+          const stroke = load('stroke');
+          await stroke.decode();
+          if(this.version!==version)return;
+          this.stage.replaceChildren(body, stroke);
+        }
         const atlas=load('eyelids');
         atlas.className='atlas';
         await atlas.decode();
