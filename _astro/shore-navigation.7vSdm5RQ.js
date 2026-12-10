@@ -59,11 +59,13 @@ for (const button of groups) {
     if (!focusedLink) openGroup(button);
   });
   group.addEventListener('pointerleave', event => {
-    if (event.pointerType !== 'mouse') return;
+    if (compact.matches || event.pointerType !== 'mouse') return;
     hoveredGroups.delete(group);
     if (activeGroup === button && !group.contains(document.activeElement)) openGroup(null);
   });
   group.addEventListener('focusout', event => {
+    // In the stacked menu, closing on focusout moves the next button before its click.
+    if (compact.matches) return;
     if (activeGroup === button && !group.contains(event.relatedTarget) && !hoveredGroups.has(group)) openGroup(null);
   });
 }
