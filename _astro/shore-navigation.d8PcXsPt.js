@@ -125,3 +125,46 @@ window.addEventListener('scroll', () => {
 window.addEventListener('pageshow', event => {
   if (event.persisted) { collapse(); restoreTheme(); }
 });
+
+// Track travelled CSS pixels, independent of wheel events and input device.
+if (header.hasAttribute('data-profession-nav')) {
+  const hideAfter = 48;
+  const showAfter = 300;
+  const nearTop = 12;
+  const readY = () => Math.max(0, Math.min(window.scrollY,
+    document.documentElement.scrollHeight - window.innerHeight));
+  let origin = readY();
+  let last = origin;
+  let direction = 0;
+
+  function reveal() {
+    header.removeAttribute('data-nav-away');
+    origin = last = readY();
+    direction = 0;
+  }
+  function onScroll() {
+    const y = readY();
+    header.toggleAttribute('data-at-top', y <= nearTop);
+    if (y <= nearTop || header.querySelector(':focus-visible, [aria-expanded="true"]')) {
+      reveal();
+      return;
+    }
+    const delta = y - last;
+    // Ignore tiny reversals without losing slow continuous movement.
+    if (Math.abs(delta) < 4) return;
+    if (Math.sign(delta) !== direction) {
+      direction = Math.sign(delta);
+      origin = last;
+    }
+    last = y;
+    if (direction > 0 && y - origin >= hideAfter) header.setAttribute('data-nav-away', '');
+    if (direction < 0 && origin - y >= showAfter) reveal();
+  }
+  header.addEventListener('focusin', reveal);
+  header.addEventListener('keydown', reveal);
+  new MutationObserver(() => {
+    if (header.querySelector('[aria-expanded="true"]')) reveal();
+  }).observe(header, {subtree:true, attributes:true, attributeFilter:['aria-expanded']});
+  window.addEventListener('scroll', onScroll, {passive:true});
+  window.addEventListener('pageshow', reveal);
+}
