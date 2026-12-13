@@ -22,8 +22,10 @@ function restoreTheme() {
 }
 
 applyTheme(chosenTheme);
-theme.addEventListener('click', () => {
+theme.addEventListener('click', event => {
+  // Only animate intentional toggles, not page load or cross-tab updates.
   const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+  theme.toggleAttribute('data-switching', event.detail > 0);
   applyTheme(next);
   try { localStorage.setItem('theme', next); } catch {}
   const url = new URL(location.href);
@@ -32,41 +34,64 @@ theme.addEventListener('click', () => {
     history.replaceState(history.state, '', url);
   }
 });
+theme.addEventListener('animationend', () => theme.removeAttribute('data-switching'));
 systemDark.addEventListener('change', restoreTheme);
 window.addEventListener('storage', event => {
   if (event.key === 'theme' || event.key === null) restoreTheme();
 });
 
 let activeGroup = null;
-const hoveredGroups = new Set();
+let preview = false;
+let hoverTimer;
 
-function openGroup(selected) {
+function openGroup(selected, fromHover = false) {
+  clearTimeout(hoverTimer);
+  preview = fromHover;
+  if (selected === activeGroup && selected) return;
   activeGroup = selected;
   for (const button of groups) {
     const open = button === selected;
     button.setAttribute('aria-expanded', String(open));
-    document.getElementById(button.getAttribute('aria-controls')).hidden = !open;
+    const panel = document.getElementById(button.getAttribute('aria-controls'));
+    panel.inert = !open;
+    panel.hidden = !open;
   }
 }
 
 for (const button of groups) {
   const group = button.closest('.shore-group');
-  button.addEventListener('click', () => openGroup(activeGroup === button ? null : button));
+  const submenu = group.querySelector('.shore-submenu');
+  // A click confirms a hover preview. The next click dismisses it.
+  button.addEventListener('click', () => openGroup(activeGroup === button && !preview ? null : button));
+  button.addEventListener('keydown', event => {
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    event.preventDefault();
+    openGroup(button);
+    const items = submenu.querySelectorAll('a');
+    items[event.key === 'ArrowDown' ? 0 : items.length - 1]?.focus();
+  });
   group.addEventListener('pointerenter', event => {
     if (compact.matches || event.pointerType !== 'mouse') return;
-    hoveredGroups.add(group);
-    const focusedLink = activeGroup?.closest('.shore-group').querySelector('.shore-submenu:focus-within');
-    if (!focusedLink) openGroup(button);
+    clearTimeout(hoverTimer);
+    if (activeGroup === button) return;
+    // Crossing the navigation on the way to a link should not open a menu.
+    hoverTimer = setTimeout(() => {
+      if (!activeGroup?.closest('.shore-group').querySelector('.shore-submenu:focus-within')) {
+        openGroup(button, true);
+      }
+    }, 100);
   });
   group.addEventListener('pointerleave', event => {
     if (compact.matches || event.pointerType !== 'mouse') return;
-    hoveredGroups.delete(group);
-    if (activeGroup === button && !group.contains(document.activeElement)) openGroup(null);
+    clearTimeout(hoverTimer);
+    if (activeGroup !== button) return;
+    hoverTimer = setTimeout(() => {
+      if (!group.contains(document.activeElement)) openGroup(null);
+    }, 120);
   });
   group.addEventListener('focusout', event => {
     // In the stacked menu, closing on focusout moves the next button before its click.
-    if (compact.matches) return;
-    if (activeGroup === button && !group.contains(event.relatedTarget) && !hoveredGroups.has(group)) openGroup(null);
+    if (!compact.matches && activeGroup === button && !group.contains(event.relatedTarget)) openGroup(null);
   });
 }
 
@@ -79,7 +104,6 @@ function collapse() {
 }
 function setMode() {
   collapse();
-  hoveredGroups.clear();
   if (compact.matches) links.setAttribute('popover', 'auto');
   else links.removeAttribute('popover');
   menu.setAttribute('aria-expanded', 'false');
@@ -100,6 +124,7 @@ links.addEventListener('click', event => {
 });
 document.addEventListener('keydown', event => {
   if (event.key !== 'Escape') return;
+  clearTimeout(hoverTimer);
   if (activeGroup) {
     event.preventDefault();
     const button = activeGroup;
