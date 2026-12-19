@@ -152,7 +152,7 @@ window.addEventListener('pageshow', event => {
 });
 
 // Track travelled CSS pixels, independent of wheel events and input device.
-if (header.hasAttribute('data-profession-nav')) {
+function enableScrollNavigation() {
   // Measure the full bar even while it is translated offscreen. It may
   // reappear during an upward jump, including after a viewport resize.
   const measureHeader = () => root.style.setProperty('--hh', header.offsetHeight + 'px');
@@ -170,15 +170,16 @@ if (header.hasAttribute('data-profession-nav')) {
   function reveal() {
     header.removeAttribute('data-nav-away');
     origin = last = readY();
+    header.toggleAttribute('data-at-top', last <= nearTop);
     direction = 0;
   }
   function onScroll() {
     const y = readY();
-    header.toggleAttribute('data-at-top', y <= nearTop);
     if (y <= nearTop || header.querySelector(':focus-visible, [aria-expanded="true"]')) {
       reveal();
       return;
     }
+    header.removeAttribute('data-at-top');
     const delta = y - last;
     // Ignore tiny reversals without losing slow continuous movement.
     if (Math.abs(delta) < 4) return;
@@ -197,4 +198,7 @@ if (header.hasAttribute('data-profession-nav')) {
   }).observe(header, {subtree:true, attributes:true, attributeFilter:['aria-expanded']});
   window.addEventListener('scroll', onScroll, {passive:true});
   window.addEventListener('pageshow', reveal);
+  reveal();
 }
+
+enableScrollNavigation();
