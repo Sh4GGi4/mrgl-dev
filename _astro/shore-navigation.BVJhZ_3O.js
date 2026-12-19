@@ -197,7 +197,9 @@ function enableScrollNavigation() {
     if (header.querySelector('[aria-expanded="true"]')) reveal();
   }).observe(header, {subtree:true, attributes:true, attributeFilter:['aria-expanded']});
   window.addEventListener('scroll', onScroll, {passive:true});
-  window.addEventListener('pageshow', reveal);
+  // A first pageshow may arrive after the user has already scrolled while
+  // artwork loads. Only restore the bar on a back/forward cache return.
+  window.addEventListener('pageshow', event => { if (event.persisted) reveal(); });
   reveal();
 }
 
