@@ -1,0 +1,7 @@
+Vosk API and Russian model vosk-model-small-ru-0.22, Alpha Cephei. Apache License 2.0.
+https://alphacephei.com/vosk/models/vosk-model-small-ru-0.22.zip
+SHA-256 961d5ff98a17f4aa6de69864d0aa71fa5bac682301d2b5d17a3f24c5c99a46d4
+vosk-browser 0.0.8 by Ciaran O'Reilly and contributors, Apache License 2.0.
+https://github.com/ccoreilly/vosk-browser
+MRGL uses the embedded Emscripten module only, with static wrappers for strict CSP.
+See LICENSE.txt. No audio or text is sent to Vosk.
