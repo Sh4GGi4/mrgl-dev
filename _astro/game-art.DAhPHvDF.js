@@ -1,0 +1,1 @@
+const e={275818:7889090,281631:8119728,285352:8119728,286724:8517112,286727:8426877,286756:8408196,287620:8392824,287648:8422168},t=new Set(Object.values(e));function s(n){return"game-icons/"+n+(t.has(Number(n))?".png":".webp")}export{s as g};
