@@ -2,7 +2,7 @@ const header = document.querySelector('.shore-nav');
 const links = header.querySelector('.shore-links');
 const menu = header.querySelector('.shore-menu');
 const theme = header.querySelector('.shore-theme');
-const compact = matchMedia(document.querySelector('link[data-shore-compact]').media);
+let compact = false;
 const systemDark = matchMedia('(prefers-color-scheme: dark)');
 const groups = [...links.querySelectorAll('.shore-expand')];
 const root = document.documentElement;
@@ -71,7 +71,7 @@ for (const button of groups) {
     items[event.key === 'ArrowDown' ? 0 : items.length - 1]?.focus();
   });
   group.addEventListener('pointerenter', event => {
-    if (compact.matches || event.pointerType !== 'mouse') return;
+    if (compact || event.pointerType !== 'mouse') return;
     clearTimeout(hoverTimer);
     if (activeGroup === button) return;
     // Crossing the navigation on the way to a link should not open a menu.
@@ -82,7 +82,7 @@ for (const button of groups) {
     }, 100);
   });
   group.addEventListener('pointerleave', event => {
-    if (compact.matches || event.pointerType !== 'mouse') return;
+    if (compact || event.pointerType !== 'mouse') return;
     clearTimeout(hoverTimer);
     if (activeGroup !== button) return;
     hoverTimer = setTimeout(() => {
@@ -91,7 +91,7 @@ for (const button of groups) {
   });
   group.addEventListener('focusout', event => {
     // In the stacked menu, closing on focusout moves the next button before its click.
-    if (!compact.matches && activeGroup === button && !group.contains(event.relatedTarget)) openGroup(null);
+    if (!compact && activeGroup === button && !group.contains(event.relatedTarget)) openGroup(null);
   });
 }
 
@@ -102,14 +102,18 @@ function collapse() {
   if (links.matches(':popover-open')) links.hidePopover();
   openGroup(null);
 }
+// The menu button is shown by the same CSS that switches the navigation layout.
 function setMode() {
+  const visible = menu.getClientRects().length > 0;
+  if (compact === visible) return;
+  compact = visible;
   collapse();
-  if (compact.matches) links.setAttribute('popover', 'auto');
+  if (compact) links.setAttribute('popover', 'auto');
   else links.removeAttribute('popover');
   menu.setAttribute('aria-expanded', 'false');
 }
 setMode();
-compact.addEventListener('change', setMode);
+new ResizeObserver(setMode).observe(menu);
 links.addEventListener('beforetoggle', event => {
   const opening = event.newState === 'open';
   menu.setAttribute('aria-expanded', String(opening));
@@ -142,7 +146,7 @@ document.addEventListener('pointerdown', event => {
   if (!links.contains(event.target) && !menu.contains(event.target)) openGroup(null);
 });
 document.addEventListener('focusin', event => {
-  if (compact.matches && !links.contains(event.target) && !menu.contains(event.target)) collapse();
+  if (compact && !links.contains(event.target) && !menu.contains(event.target)) collapse();
 });
 window.addEventListener('scroll', () => {
   if (links.matches(':popover-open')) positionMenu();
