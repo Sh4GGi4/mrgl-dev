@@ -1,7 +1,9 @@
-// Loaded as a native module in production. No Yandex requests until an explicit choice.
+// Loaded as a native module in production. Neither provider is loaded without consent.
 const host = 'https://mrgl.net';
 const counter = 115533742;
-const preference = 'mrgl.stats.metrika.v1';
+const previousPreference = 'mrgl.stats.metrika.v1';
+const preference = 'mrgl.stats.v2';
+const measurementId = 'G-ZGHTPHQ4R9';
 const route = url => url.pathname.replace(/\/+$/, '') || '/';
 const privatePage = /^\/(?:account|search|ask|404)(?:[/.]|$)/i;
 const sensitive = /(?:token|password|email|oauth|session|authorization|code=|@)/i;
@@ -37,6 +39,36 @@ export function linkGoal(event, current) {
   if (route(link) === '/mrgl-dev/account') return 'account_link_click';
 }
 
+export function googleConfig(page) {
+  return {
+    page_location: page.url, page_referrer: page.source,
+    send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false,
+    cookie_domain: 'mrgl.net', cookie_flags: 'SameSite=Lax;Secure',
+  };
+}
+
+function google(page) {
+  if (window.gtag || document.querySelector('script[src*="/gtag/js"]')) return;
+  const queue = window.dataLayer ||= [];
+  function gtag() { queue.push(arguments); }
+  window.gtag = gtag;
+  gtag('consent', 'default', {
+    analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied',
+  });
+  // Apply the sanitized URL and referrer before the first automatic initialization.
+  const config = googleConfig(page);
+  gtag('set', config);
+  gtag('js', new Date());
+  gtag('config', measurementId, config);
+  gtag('event', 'page_view', { send_to: measurementId });
+  const script = document.createElement('script');
+  script.async = true;
+  script.referrerPolicy = 'origin';
+  script.src = 'https://www.googletagmanager.com/gtag/js?id=' + measurementId;
+  document.head.append(script);
+  return goal => gtag('event', goal, { send_to: measurementId });
+}
+
 function start(page) {
   if (window.ym || document.querySelector('script[src*="/metrika/tag.js"]')) return;
   const ym = window.ym = function () { (ym.a ||= []).push(arguments); };
@@ -52,14 +84,20 @@ function start(page) {
   script.referrerPolicy = 'origin';
   script.src = 'https://mc.yandex.ru/metrika/tag.js?id=' + counter;
   document.head.append(script);
+  const sendGoogle = google(page);
   document.addEventListener('click', event => {
     const goal = linkGoal(event, location);
-    if (goal && readChoice() === 'yes') ym(counter, 'reachGoal', goal);
+    if (!goal || readChoice() !== 'yes') return;
+    ym(counter, 'reachGoal', goal);
+    sendGoogle?.(goal);
   });
 }
 
 function readChoice() {
-  try { return localStorage.getItem(preference); } catch { return null; }
+  try {
+    // Previous consent covered only Yandex. Keep refusals and ask again before adding Google.
+    return localStorage.getItem(preference) ?? (localStorage.getItem(previousPreference) === 'no' ? 'no' : null);
+  } catch { return null; }
 }
 
 function setup() {
@@ -92,7 +130,7 @@ function setup() {
       <strong>Разрешить cookies для статистики?</strong>
       <details>
         <summary>Подробнее</summary>
-        <p>Яндекс Метрика получает адреса открытых страниц, источники переходов и клики по ссылкам на приложение и аккаунт. Изменить выбор можно внизу страницы.</p>
+        <p>Яндекс Метрика и Google Analytics получают адреса открытых страниц, источники переходов и клики по ссылкам на приложение и аккаунт. Изменить выбор можно внизу страницы.</p>
       </details>
     </div>
     <div class="mrgl-cookie-actions">
@@ -138,19 +176,26 @@ function setup() {
     if (choice === 'close') return close();
     if (!['yes','no'].includes(choice)) return;
     const previous = readChoice();
-    try { localStorage.setItem(preference, choice); } catch { /* Stay off without storage. */ }
+    try {
+      localStorage.setItem(preference, choice);
+      if (choice === 'no') localStorage.setItem(previousPreference, 'no');
+    } catch { /* Stay off without storage. */ }
     if (choice === 'yes' && readChoice() !== 'yes') {
       title.textContent = 'Браузер не сохранил выбор. Статистика выключена.';
       return;
     }
     panel.hidden = true;
     if (choice === 'yes' && previous !== 'yes') start(page);
-    if (choice === 'no' && previous === 'yes') location.reload();
+    if (choice === 'no' && previous === 'yes') stop();
   });
+  function stop() {
+    window['ga-disable-' + measurementId] = true;
+    location.reload();
+  }
   // A change in another tab or a restored back/forward cache must not revive a counter.
   const sync = () => {
     const choice = readChoice();
-    if (choice !== 'yes' && window.ym) { location.reload(); return; }
+    if (choice !== 'yes' && window.ym) { stop(); return; }
     panel.hidden = choice === 'yes' || choice === 'no' || dismissed();
     if (choice === 'yes') start(page);
   };
