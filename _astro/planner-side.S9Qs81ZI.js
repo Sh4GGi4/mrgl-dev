@@ -1,1 +1,0 @@
-let o="alliance";try{localStorage.getItem("mrgl:professions:side")==="horde"&&(o="horde")}catch{}const t=new Set;function r(){return o}function i(e){t.add(e)}function n(e){if(o!==e){o=e;try{localStorage.setItem("mrgl:professions:side",e)}catch{}for(const s of t)s()}}export{n as c,r as g,i as o};
